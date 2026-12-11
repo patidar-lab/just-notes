@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Just Notes</title>
+  <meta name="description" content="A calm, fast, distraction-free notes web app.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f2937'/%3E%3Cpath d='M9 10h14M9 16h14M9 22h9' stroke='%23f9fafb' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="notes-store.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app" id="app">
+    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+    <aside class="sidebar" id="sidebar" aria-label="Notes navigation">
+      <div class="sidebar-header">
+        <div class="brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <h1 class="brand-title">Just Notes</h1>
+        </div>
+        <div class="sidebar-header-actions">
+          <button
+            type="button"
+            class="icon-btn"
+            id="theme-toggle"
+            aria-label="Toggle color theme"
+            title="Toggle color theme"
+          >
+            <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg class="icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="primary-btn"
+            id="new-note-btn"
+            aria-label="Create new note (Alt+N)"
+            title="New note (Alt+N)"
+          >
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+            <span>New</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M21 21l-4.35-4.35"></path>
+        </svg>
+        <input
+          id="search-input"
+          class="search-input"
+          type="search"
+          placeholder="Search notes..."
+          aria-label="Search notes"
+          autocomplete="off"
+          spellcheck="false"
+        >
+        <button
+          type="button"
+          class="clear-search-btn"
+          id="clear-search-btn"
+          aria-label="Clear search"
+          hidden
+        >
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="notes-list-wrap">
+        <ul class="notes-list" id="notes-list" role="listbox" aria-label="Saved notes"></ul>
+        <div class="sidebar-empty" id="sidebar-empty" hidden>
+          <p id="sidebar-empty-text">No notes yet</p>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <span id="notes-count">0 notes</span>
+        <span class="shortcut-hint" aria-hidden="true">Ctrl+K search · Alt+N new</span>
+      </div>
+    </aside>
+
+    <main class="editor-pane" id="editor-pane">
+      <header class="editor-topbar">
+        <div class="topbar-left">
+          <button
+            type="button"
+            class="icon-btn mobile-menu-btn"
+            id="mobile-menu-btn"
+            aria-label="Open notes list"
+            aria-controls="sidebar"
+            aria-expanded="false"
+          >
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+          </button>
+          <span class="save-status" id="save-status" aria-live="polite">Saved</span>
+        </div>
+
+        <div class="topbar-actions" id="editor-actions">
+          <button
+            type="button"
+            class="icon-btn"
+            id="pin-btn"
+            aria-label="Pin note"
+            aria-pressed="false"
+            title="Pin note"
+          >
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 17v5"></path>
+              <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path>
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="icon-btn"
+            id="copy-btn"
+            aria-label="Copy note text"
+            title="Copy note"
+          >
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="icon-btn"
+            id="export-btn"
+            aria-label="Download note as markdown"
+            title="Download .md"
+          >
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="icon-btn danger-btn"
+            id="delete-btn"
+            aria-label="Delete note"
+            title="Delete note"
+          >
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6M14 11v6"></path>
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="editor-container" id="editor-container">
+        <div class="editor-inner">
+          <input
+            id="note-title"
+            class="note-title-input"
+            type="text"
+            placeholder="Untitled"
+            aria-label="Note title"
+            autocomplete="off"
+          >
+          <div class="note-meta" id="note-meta"></div>
+          <textarea
+            id="note-body"
+            class="note-body-input"
+            placeholder="Start writing..."
+            aria-label="Note content"
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="empty-state" id="empty-state" hidden>
+        <div class="empty-state-card">
+          <h2>Just your notes</h2>
+          <p>Create a note to start writing. Everything saves locally in your browser.</p>
+          <button type="button" class="primary-btn" id="empty-new-btn">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+            <span>New note</span>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span class="toast-message" id="toast-message"></span>
+    <button type="button" class="toast-action" id="toast-undo-btn" hidden>Undo</button>
+  </div>
+</body>
+</html>
